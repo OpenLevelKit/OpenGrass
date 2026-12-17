@@ -1,0 +1,26 @@
+{
+  "toolset_name": "OpenGrassEditor.OpenGrassToolset",
+  "discovery": "Inspect live schemas in Unreal MCP before calling a tool.",
+  "tools": [
+    {
+      "name": "ListMeadows",
+      "access": "Read",
+      "description": "Read component IDs, root counts, tile counts and draw representations in the active editor or Play world."
+    },
+    {
+      "name": "PlanMeadow",
+      "access": "Read",
+      "description": "Count roots and estimate full blade triangles for a flat plot without loading meshes or changing a world."
+    },
+    {
+      "name": "PreviewMeadow",
+      "access": "Write",
+      "description": "Create or replace a single transient flat patch outside Play and return its ID and counts."
+    },
+    {
+      "name": "DiscardMeadow",
+      "access": "Write",
+      "description": "Remove the tool's current preview by matching ID outside Play. Stale IDs leave it intact."
+    }
+  ]
+}

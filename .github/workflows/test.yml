@@ -23,6 +23,7 @@ jobs:
           path: build/views
           sparse-checkout: Plugins/OpenImpostor/Source/OpenImpostor/Public
           persist-credentials: false
+      - run: python3 Tools/tool_index.py
       - name: Test scatter and rebake the atlas with sanitizers
         env:
           CXX: ${{ matrix.cxx }}
