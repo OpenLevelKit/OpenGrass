@@ -102,7 +102,7 @@ return Wind * float2(2.1 + 1.8*a + .9*b, 1.2*b);
     hue = g.shader("Meadow color variation", """
 float patch = sin(Root.x * .0028 + sin(Root.y*.004)) * cos(Root.y*.0032);
 float dry = saturate(.38 + patch*.52 + .17*sin(Root.x*.24 + Root.y*.37));
-return lerp(float3(.49,.76,.80),float3(1.38,1.0,1.1),dry);
+return lerp(float3(.38,.56,.44),float3(.89,.65,.58),dry);
 """, 3, Root=root)
     tint = wire(hue, g.node("VertexInterpolator"))
     pins = []
@@ -149,8 +149,11 @@ float scale = length(Edge-Root)/64.0;
 float2 sway = Wave*UV.y*UV.y*(1.0-Wear);
 return float3(sway + float2(6,1)*UV.y*Wear,-(UV.x*scale+4.0)*Wear);
 """, 3, Root=root, Edge=edge, UV=uv, Wave=wave, Wear=wear(g, world))
-    normal = g.shader("Upward lighting", "return float3(0,0,Facing);", 3, Facing=g.node("TwoSidedSign"))
-    base = g.shader("Leaf color", "return Leaf.rgb * Tint;", 3, Leaf=color, Tint=tint)
+    # World-space normals are not auto-flipped on back faces. Give every side the same light.
+    normal = g.node("Constant3Vector", constant=u.LinearColor(0, 0, 1, 0))
+    # Unreal stores authored static mesh vertex colours in sRGB. The atlas is linear.
+    shading = "Leaf.rgb" if card else "pow(saturate(Leaf.rgb),2.2)"
+    base = g.shader("Leaf color", "return " + shading + " * Tint;", 3, Leaf=color, Tint=tint)
     g.finish(pins + [(base, props.MP_BASE_COLOR), (wpo, props.MP_WORLD_POSITION_OFFSET),
                      (normal, props.MP_NORMAL), (g.node("Constant", r=.86), props.MP_ROUGHNESS)])
 
