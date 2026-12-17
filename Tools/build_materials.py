@@ -158,11 +158,19 @@ return float3(sway + float2(6,1)*UV.y*Wear,-(UV.x*scale+4.0)*Wear);
                      (normal, props.MP_NORMAL), (g.node("Constant", r=.86), props.MP_ROUGHNESS)])
 
 
-# A fresh commandlet can start before the registry has indexed plugin packages.
-u.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous([folder], True)
-atlas = u.load_object(None, folder + "/T_Meadow.T_Meadow")
-if not atlas:
-    raise RuntimeError("Run OpenGrassBake first")
-meadow(False)
-meadow(True)
+if "-GrassLabSoil" in u.SystemLibrary.get_command_line().split():
+    folder = "/Game/GrassLab"
+    if not assets.does_directory_exist(folder):
+        assets.make_directory(folder)
+    soil = Graph("M_Sward", two_sided=True)
+    soil.finish([(soil.node("VertexColor"), props.MP_BASE_COLOR),
+                 (soil.node("Constant", r=.93), props.MP_ROUGHNESS)])
+else:
+    # A fresh commandlet can start before the registry has indexed plugin packages.
+    u.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous([folder], True)
+    atlas = u.load_object(None, folder + "/T_Meadow.T_Meadow")
+    if not atlas:
+        raise RuntimeError("Run OpenGrassBake first")
+    meadow(False)
+    meadow(True)
 u.log("Meadow materials saved.")
