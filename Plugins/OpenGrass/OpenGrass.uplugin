@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0-dev",
+  "FriendlyName": "OpenGrass",
+  "Description": "Scatter grass in stable patches and switch distant blades to view-dependent impostors.",
+  "CreatedBy": "OpenLevelKit",
+  "CreatedByURL": "https://openlevelkit.dev/",
+  "DocsURL": "https://github.com/OpenLevelKit/OpenGrass",
+  "Category": "World Creation",
+  "CanContainContent": true,
+  "IsExperimentalVersion": true,
+  "Modules": [
+    { "Name": "OpenGrass", "Type": "Runtime", "LoadingPhase": "Default" },
+    { "Name": "OpenGrassEditor", "Type": "Editor", "LoadingPhase": "Default" }
+  ],
+  "Plugins": [
+    { "Name": "ToolsetRegistry", "Enabled": true, "TargetAllowList": ["Editor"] }
+  ]
+}

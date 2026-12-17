@@ -1,0 +1,44 @@
+name: OpenGrass tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cxx: [g++, clang++]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OpenLevelKit/OpenImpostor
+          ref: a22b784e3c9ea42aa1e3d1b27ce76d9c8eda6b0d
+          path: build/views
+          sparse-checkout: Plugins/OpenImpostor/Source/OpenImpostor/Public
+          persist-credentials: false
+      - name: Test scatter and rebake the atlas with sanitizers
+        env:
+          CXX: ${{ matrix.cxx }}
+          UBSAN_OPTIONS: halt_on_error=1
+        run: |
+          dir=Plugins/OpenGrass/Source
+          flags=(-std=c++20 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer
+                 -I"$dir/OpenGrass/Public" -I"$dir/OpenGrassEditor/Public")
+          "$CXX" "${flags[@]}" Tests/model.cpp -o build/model
+          ./build/model
+          "$CXX" "${flags[@]}" -Ibuild/views/Plugins/OpenImpostor/Source/OpenImpostor/Public Tools/bake.cpp -o build/bake
+          ./build/bake build/meadow.bgra
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./Tools/test.ps1
